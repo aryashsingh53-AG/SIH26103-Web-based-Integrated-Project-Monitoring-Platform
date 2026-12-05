@@ -5,9 +5,9 @@
 
 Track project progress, budget, milestones and delays in one place.
 
-<a href="https://aryashsingh53-ag.github.io/SIH26103/"><img src="https://img.shields.io/badge/%F0%9F%9A%80%20Live%20Demo-Open%20Website-ff6a13?style=for-the-badge" alt="Live Demo"></a>
-<a href="https://github.com/aryashsingh53-AG/SIH26103"><img src="https://img.shields.io/badge/GitHub-Source%20Code-0a2038?style=for-the-badge&logo=github" alt="Source Code"></a>
-<a href="https://github.com/aryashsingh53-AG/SIH26103/issues"><img src="https://img.shields.io/badge/Report-An%20Issue-d62d20?style=for-the-badge" alt="Issues"></a>
+<a href="https://aryashsingh53-ag.github.io/SIH26103-Web-based-Integrated-Project-Monitoring-Platform/"><img src="https://img.shields.io/badge/%F0%9F%9A%80%20Live%20Demo-Open%20Website-ff6a13?style=for-the-badge" alt="Live Demo"></a>
+<a href="https://github.com/aryashsingh53-AG/SIH26103-Web-based-Integrated-Project-Monitoring-Platform"><img src="https://img.shields.io/badge/GitHub-Source%20Code-0a2038?style=for-the-badge&logo=github" alt="Source Code"></a>
+<a href="https://github.com/aryashsingh53-AG/SIH26103-Web-based-Integrated-Project-Monitoring-Platform/issues"><img src="https://img.shields.io/badge/Report-An%20Issue-d62d20?style=for-the-badge" alt="Issues"></a>
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
@@ -24,8 +24,8 @@ Track project progress, budget, milestones and delays in one place.
 
 | Button | Link |
 |---|---|
-| 🚀 **Live website** | https://aryashsingh53-ag.github.io/SIH26103/ |
-| 💻 **Repository** | https://github.com/aryashsingh53-AG/SIH26103 |
+| 🚀 **Live website** | https://aryashsingh53-ag.github.io/SIH26103-Web-based-Integrated-Project-Monitoring-Platform/ |
+| 💻 **Repository** | https://github.com/aryashsingh53-AG/SIH26103-Web-based-Integrated-Project-Monitoring-Platform |
 | 👤 **Author** | [Aryash Singh](https://github.com/aryashsingh53-AG) · [LinkedIn](https://www.linkedin.com/in/aryash-singh-0a4806410) · [Email](mailto:aryashsingh53@gmail.com) |
 
 ## Features
@@ -68,7 +68,7 @@ Open `index.html` in any browser. No install or build step is needed.
 1. Push this folder to a repository named `SIH26103` (branch `main`).
 2. Go to **Settings → Pages**.
 3. Choose **Deploy from a branch → main → / (root)** and save. (Or choose **GitHub Actions** to use `pages.yml`.)
-4. Your site goes live at https://aryashsingh53-ag.github.io/SIH26103/
+4. Your site goes live at https://aryashsingh53-ag.github.io/SIH26103-Web-based-Integrated-Project-Monitoring-Platform/
 
 ## Data
 Data is stored in the browser (localStorage), so each browser keeps its own copy. Edit the `seed()` function in `assets/app.js` to change the sample projects.
