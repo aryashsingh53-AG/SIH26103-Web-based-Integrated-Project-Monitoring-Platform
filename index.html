@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SIH26103 Web-based Integrated Project Monitoring Platform">
+<title>SIH26103 · Integrated Project Monitoring Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#e3ebef;--panel:#f7fafb;--ink:#0a2038;--mute:#50657a;--line:#b4c4cf;--bar:#0a2038;--accent:#ff6a13;--ok:#1b8450;--warn:#c98a00;--bad:#d62d20;--done:#3566b0;--r:3px;--head:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--body:"Barlow","Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--paper:#07121d;--panel:#0d1d2d;--ink:#e4eef5;--mute:#8fa5b8;--line:#22384c;--bar:#7fc4ff;--accent:#ff8a3d;--ok:#4fcf8c;--warn:#f0b43a;--bad:#ff6f61;--done:#7aa7e6}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--body);background-color:var(--paper);
+ background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+ background-size:32px 32px;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background:var(--paper);opacity:.82;z-index:-1}
+button,select,input,textarea{font:inherit;color:inherit}
+h1,h2{font-family:var(--head);margin:0;text-transform:none}
+
+/* drawing-sheet header */
+.sheet{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:stretch;background:var(--ink);color:#f2f7fa;padding:22px clamp(16px,4vw,40px);border-bottom:6px solid var(--accent)}
+.sheet .no{font:700 15px var(--head);letter-spacing:.14em;color:var(--accent)}
+.sheet h1{font-size:clamp(30px,5vw,50px);line-height:1;font-weight:700;margin:4px 0 8px;max-width:14ch}
+.sheet p{margin:0;max-width:42ch;color:#b5c7d4}
+.tb{display:grid;grid-template-columns:repeat(3,auto);border:1.5px solid #f2f7fa;align-self:end}
+.tb div{padding:6px 14px;border-right:1px solid #f2f7fa55;font-size:13px;color:#b5c7d4}
+.tb div:last-of-type{border-right:0}
+.tb b{display:block;font:600 20px var(--head);color:#fff}
+.tb .acts{grid-column:1/-1;display:flex;gap:8px;padding:8px;border-top:1px solid #f2f7fa;border-right:0}
+.btn{background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:var(--r);padding:6px 14px;cursor:pointer;font-weight:600}
+.sheet .btn{color:#fff}
+.sheet .btn.primary{background:var(--accent);border-color:var(--accent);color:#0a2038}
+.btn:hover{filter:brightness(1.12)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr:focus-visible,.tl-row:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+main{max-width:1200px;margin:0 auto;padding:22px 16px 70px}
+
+/* kpi strip */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));background:var(--panel);border:1.5px solid var(--ink);margin-bottom:22px}
+.kpi{padding:12px 16px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi b{display:block;font:700 40px/1 var(--head)}
+.kpi span{color:var(--mute);font-size:14px}
+
+.panel{background:var(--panel);border:1.5px solid var(--ink);padding:18px;margin-bottom:22px;position:relative}
+.panel h2{font-size:26px;font-weight:700;margin-bottom:12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.panel h2 small{font:400 14px var(--body);color:var(--mute)}
+
+/* site-plan timeline: the signature view */
+.tl-axis,.tl-row{display:grid;grid-template-columns:minmax(110px,190px) 1fr;gap:10px}
+.tl-axis{height:22px;margin:26px 0 4px}
+.tl-ticks{position:relative;border-bottom:1.5px solid var(--ink)}
+.tl-ticks span{position:absolute;bottom:0;padding-left:4px;border-left:1px solid var(--ink);font-size:12px;line-height:18px;color:var(--mute);height:100%}
+.tl-row{align-items:center;padding:5px 0;cursor:pointer;border-bottom:1px dashed var(--line)}
+.tl-row:hover,.tl-row.on{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.tl-name{font:600 17px/1.15 var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-name small{display:block;font:400 12px var(--body);color:var(--mute)}
+.tl-track{position:relative;height:26px}
+.tl-bar{position:absolute;top:3px;bottom:3px;border:1.5px solid var(--bar);background:var(--panel);border-radius:2px;overflow:hidden}
+.tl-fill{position:absolute;inset:0 auto 0 0;background:var(--bar);opacity:.9;transform-origin:left}
+.tl-bar.s-late{border-color:var(--bad)}
+.tl-bar.s-late .tl-fill{background:repeating-linear-gradient(-45deg,var(--bad) 0 7px,color-mix(in srgb,var(--bad) 55%,#000) 7px 14px)}
+.tl-bar.s-risk{border-color:var(--warn)}.tl-bar.s-risk .tl-fill{background:var(--warn)}
+.tl-bar.s-on .tl-fill{background:var(--ok)}
+.tl-bar.s-done .tl-fill{background:var(--done)}
+.tl-today{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dashed var(--accent);z-index:2}
+.tl-flag{position:absolute;top:-24px;font-style:normal;transform:translateX(-50%);background:var(--accent);color:#0a2038;font:700 12px var(--head);letter-spacing:.06em;padding:0 6px;z-index:3}
+body.boot .tl-fill{animation:grow 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){body.boot .tl-fill{animation:none}}
+
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar input,.bar select,.field input,.field select{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:7px 10px}
+.bar input{flex:1;min-width:160px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font:600 15px var(--head);letter-spacing:.06em;color:var(--mute);border-bottom:1.5px solid var(--ink)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.pill{display:inline-block;padding:0 10px;border:1.5px solid currentColor;font:700 14px/1.5 var(--head);letter-spacing:.08em;transform:rotate(-2deg);border-radius:2px}
+.s-on{color:var(--ok)}.s-risk{color:var(--warn)}.s-late{color:var(--bad)}.s-done{color:var(--done)}
+.meter{position:relative;height:10px;background:var(--paper);border:1.5px solid var(--bar);min-width:110px}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--bar)}
+.meter em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent)}
+.legend{font-size:13px;color:var(--mute);margin-top:8px}
+.legend b{display:inline-block;width:14px;height:10px;vertical-align:middle;margin:0 4px 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}.tb{width:100%}}
+.ms{list-style:none;padding:0;margin:0}
+.ms li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ms li.done span{text-decoration:line-through;color:var(--mute)}
+.ms small{margin-left:auto;color:var(--mute)}
+.ms input{accent-color:var(--accent);width:18px;height:18px}
+.field{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;font-size:14px;color:var(--mute)}
+.field input,.field select{color:var(--ink)}
+input[type=range]{accent-color:var(--accent)}
+dialog{border:2px solid var(--ink);border-radius:var(--r);background:var(--panel);color:var(--ink);padding:22px;width:min(460px,92vw)}
+dialog::backdrop{background:rgba(5,15,25,.6)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.panel .btn.danger,.danger{color:var(--bad)}
+.panel .btn.accent,dialog .btn.accent{background:var(--accent);border-color:var(--accent);color:#0a2038}
+svg text{fill:var(--mute);font-size:11px;font-family:var(--body)}
+
+.kpi b.sm{font-size:26px;padding-top:9px}
+</style>
+</head>
+<body>
+<header class="sheet">
+  <div>
+    <span class="no">SIH26103</span>
+    <h1>Integrated Project Monitoring</h1>
+    <p>Every project on one drawing: where it stands, and where it should be by today.</p>
+  </div>
+  <div class="tb">
+    <div>Sheet<b>01 / 01</b></div><div>Date<b id="tb-date"></b></div><div>Scale<b>Live</b></div>
+    <div class="acts"><button class="btn" id="exp">Export CSV</button><button class="btn primary" id="add">Add project</button></div>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" id="kpis" aria-label="Summary"></section>
+
+  <section class="panel">
+    <h2>Site plan <small>Each bar runs start to end. The filled part is work done.</small></h2>
+    <div id="tl"></div>
+    <div class="legend"><b style="background:var(--ok)"></b>On track<b style="background:var(--warn)"></b>At risk<b style="background:repeating-linear-gradient(-45deg,var(--bad) 0 4px,#7a1a12 4px 8px)"></b>Delayed<b style="background:var(--done)"></b>Completed<b style="background:var(--accent);width:3px"></b>Today</div>
+  </section>
+
+  <section class="panel">
+    <h2>Project register</h2>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Search by project or department" aria-label="Search projects">
+      <select id="fs" aria-label="Filter by status">
+        <option value="">All statuses</option><option>On track</option><option>At risk</option><option>Delayed</option><option>Completed</option>
+      </select>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Project</th><th>Department</th><th>Deadline</th><th style="width:20%">Actual vs planned</th><th>Budget used</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="legend">Bar = actual progress. Vertical line = where the schedule says it should be today.</div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel"><h2>Budget by department</h2><div id="chart"></div></div>
+    <div class="panel" id="detail"><h2>Project details</h2><div class="empty">Select a project to update progress, spending and milestones.</div></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <h2 style="margin-bottom:12px">Add project</h2>
+  <div class="field">Project name<input id="f-name"></div>
+  <div class="field">Department<input id="f-dept"></div>
+  <div class="row">
+    <div class="field">Start date<input id="f-start" type="date"></div>
+    <div class="field">End date<input id="f-end" type="date"></div>
+  </div>
+  <div class="field">Budget (₹ lakh)<input id="f-budget" type="number" min="0"></div>
+  <div class="field">Milestones (one per line)<textarea id="f-ms" rows="3" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:7px 10px;font:inherit"></textarea></div>
+  <div class="actions"><button class="btn" id="cancel">Cancel</button><button class="btn accent" id="save">Save project</button></div>
+</dialog>
+
+<script>
+const KEY="sih26103-projects";
+const day=864e5, today=()=>Date.now();
+const seed=()=>{const d=n=>new Date(today()+n*day).toISOString().slice(0,10);return[
+ {id:1,name:"Smart Water Pipeline Upgrade",dept:"Public Works",start:d(-200),end:d(60),budget:480,spent:320,progress:72,ms:[["Survey and design",1,d(-150)],["Procurement",1,d(-90)],["Trenching phase 1",1,d(-20)],["Trenching phase 2",0,d(20)],["Commissioning",0,d(60)]]},
+ {id:2,name:"District Hospital Digitisation",dept:"Health",start:d(-120),end:d(90),budget:210,spent:140,progress:38,ms:[["Vendor selection",1,d(-90)],["Pilot ward rollout",1,d(-30)],["Full rollout",0,d(50)],["Staff training",0,d(85)]]},
+ {id:3,name:"Rural Road Connectivity Phase 3",dept:"Rural Development",start:d(-300),end:d(-10),budget:900,spent:905,progress:100,ms:[["Land clearance",1,d(-250)],["Base layer",1,d(-150)],["Surfacing",1,d(-30)]]},
+ {id:4,name:"Solar Street Lighting",dept:"Energy",start:d(-150),end:d(30),budget:150,spent:60,progress:35,ms:[["Site selection",1,d(-120)],["Panel installation",0,d(-5)],["Grid linking",0,d(30)]]}
+]};
+let data=load(),sel=null;
+function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return seed()}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtD=s=>new Date(s).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+
+function planned(p){const a=new Date(p.start).getTime(),b=new Date(p.end).getTime();return Math.max(0,Math.min(100,(today()-a)/(b-a)*100))}
+function status(p){
+  if(p.progress>=100)return["Completed","s-done"];
+  const late=today()>new Date(p.end).getTime(), gap=planned(p)-p.progress;
+  if(late||gap>20)return["Delayed","s-late"];
+  if(gap>8||p.spent>p.budget)return["At risk","s-risk"];
+  return["On track","s-on"];
+}
+function render(){
+  const total=data.reduce((a,p)=>a+p.budget,0),spent=data.reduce((a,p)=>a+p.spent,0);
+  const st=data.map(p=>status(p)[0]),c=k=>st.filter(x=>x===k).length;
+  const avg=data.length?Math.round(data.reduce((a,p)=>a+p.progress,0)/data.length):0;
+  $("kpis").innerHTML=[[data.length,"Projects"],[avg+"%","Average progress"],[c("On track"),"On track"],[c("At risk"),"At risk"],[c("Delayed"),"Delayed"],[`<span style="font-size:inherit;color:inherit">₹${spent}L of ${total}L</span>`,"Budget spent"]]
+    .map(([n,l],i)=>`<div class="kpi"><b${i===5?' class="sm"':""}>${n}</b><span>${l}</span></div>`).join("");
+  const q=$("q").value.toLowerCase(),f=$("fs").value;
+  const list=data.filter(p=>(p.name+p.dept).toLowerCase().includes(q)&&(!f||status(p)[0]===f));
+  $("rows").innerHTML=list.length?list.map(p=>{const[s,cl]=status(p);
+    return `<tr tabindex="0" data-id="${p.id}"><td><b>${esc(p.name)}</b></td><td>${esc(p.dept)}</td><td>${fmtD(p.end)}</td>
+    <td><div class="meter" title="${p.progress}% done, ${Math.round(planned(p))}% planned"><i style="width:${p.progress}%"></i><em style="left:${planned(p)}%"></em></div><small>${p.progress}%</small></td>
+    <td>${Math.round(p.spent/p.budget*100)}%</td><td><span class="pill ${cl}">${s}</span></td></tr>`}).join("")
+    :`<tr><td colspan="6" class="empty">No projects match. Clear the filter or add a project.</td></tr>`;
+  timeline();chart();detail();
+}
+function chart(){
+  const g={};data.forEach(p=>{g[p.dept]=g[p.dept]||{b:0,s:0};g[p.dept].b+=p.budget;g[p.dept].s+=p.spent});
+  const k=Object.keys(g);if(!k.length){$("chart").innerHTML='<div class="empty">No data yet.</div>';return}
+  const max=Math.max(...k.map(x=>Math.max(g[x].b,g[x].s))),h=34,W=520;
+  $("chart").innerHTML=`<div class="scroll"><svg viewBox="0 0 ${W} ${k.length*h+22}" width="100%" role="img" aria-label="Budget versus spent by department">`+
+  k.map((d,i)=>{const y=i*h+4,bw=g[d].b/max*300,sw=g[d].s/max*300;
+   return `<text x="0" y="${y+12}">${esc(d)}</text><rect x="130" y="${y}" width="${bw}" height="11" fill="var(--line)" rx="2"/><rect x="130" y="${y+13}" width="${sw}" height="11" fill="${g[d].s>g[d].b?"var(--bad)":"var(--brand)"}" rx="2"/><text x="${135+Math.max(bw,sw)}" y="${y+16}">₹${g[d].s}L / ${g[d].b}L</text>`}).join("")+
+  `</svg></div><div class="legend">Grey = allocated budget. Colour = spent (red if over budget).</div>`;
+}
+function detail(){
+  const p=data.find(x=>x.id===sel);if(!p){$("detail").innerHTML='<h2>Project details</h2><div class="empty">Select a project to update progress, spending and milestones.</div>';return}
+  const[s,cl]=status(p);
+  $("detail").innerHTML=`<h2>${esc(p.name)} <span class="pill ${cl}">${s}</span></h2>
+  <div class="legend" style="margin:0 0 10px">${esc(p.dept)} · ${fmtD(p.start)} to ${fmtD(p.end)}</div>
+  <div class="field">Progress: <b id="pv">${p.progress}%</b><input type="range" id="pr" min="0" max="100" value="${p.progress}"></div>
+  <div class="field">Spent so far (₹ lakh, budget ${p.budget})<input type="number" id="sp" min="0" value="${p.spent}"></div>
+  <ul class="ms">${p.ms.map((m,i)=>`<li class="${m[1]?"done":""}"><input type="checkbox" data-m="${i}" ${m[1]?"checked":""} id="m${i}"><label for="m${i}"><span>${esc(m[0])}</span></label><small>${m[2]?fmtD(m[2]):""}</small></li>`).join("")||'<li>No milestones added.</li>'}</ul>
+  <div class="actions"><button class="btn danger" id="del">Delete project</button></div>`;
+  $("pr").oninput=e=>{p.progress=+e.target.value;$("pv").textContent=p.progress+"%"};
+  $("pr").onchange=()=>{persist();render()};
+  $("sp").onchange=e=>{p.spent=Math.max(0,+e.target.value||0);persist();render()};
+  $("detail").querySelectorAll("[data-m]").forEach(cb=>cb.onchange=()=>{
+    p.ms[+cb.dataset.m][1]=cb.checked?1:0;
+    p.progress=Math.round(p.ms.filter(m=>m[1]).length/p.ms.length*100);persist();render()});
+  $("del").onclick=()=>{if(confirm("Delete this project?")){data=data.filter(x=>x.id!==p.id);sel=null;persist();render()}};
+}
+$("q").oninput=$("fs").onchange=render;
+$("add").onclick=()=>{["name","dept","start","end","budget","ms"].forEach(k=>$("f-"+k).value="");$("f-start").value=new Date().toISOString().slice(0,10);$("dlg").showModal()};
+$("cancel").onclick=()=>$("dlg").close();
+$("save").onclick=()=>{
+  const n=$("f-name").value.trim(),s=$("f-start").value,e=$("f-end").value,b=+$("f-budget").value;
+  if(!n||!s||!e||e<=s||!(b>0)){alert("Enter a name, an end date after the start date, and a budget above 0.");return}
+  const ms=$("f-ms").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>[x,0,""]);
+  data.push({id:Date.now(),name:n,dept:$("f-dept").value.trim()||"General",start:s,end:e,budget:b,spent:0,progress:0,ms});
+  persist();$("dlg").close();
+render();
+};
+$("exp").onclick=()=>{
+  const rows=[["Project","Department","Start","End","Budget (lakh)","Spent (lakh)","Progress %","Status"],...data.map(p=>[p.name,p.dept,p.start,p.end,p.budget,p.spent,p.progress,status(p)[0]])];
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="projects.csv";a.click();
+};
+render();
+
+function timeline(){
+  const el=$("tl");
+  if(!data.length){el.innerHTML='<div class="empty">No projects yet. Choose Add project to start the plan.</div>';return}
+  const a=Math.min(...data.map(p=>+new Date(p.start)))-14*day, b=Math.max(...data.map(p=>+new Date(p.end)),today())+30*day, span=b-a;
+  const pos=x=>(x-a)/span*100;
+  let ticks="",m=new Date(a);m.setDate(1);m.setMonth(m.getMonth()+1);
+  const step=span/day>500?3:span/day>250?2:1;let i=0;
+  for(;+m<b;m.setMonth(m.getMonth()+1),i++){if(i%step===0)ticks+=`<span style="left:${pos(+m)}%">${m.toLocaleDateString("en-IN",{month:"short",year:"2-digit"})}</span>`}
+  const t=pos(today());
+  el.innerHTML=`<div class="scroll"><div style="min-width:560px"><div class="tl-axis"><div></div><div class="tl-ticks">${ticks}<i class="tl-flag" style="left:${t}%">TODAY</i></div></div>`+
+  data.map(p=>{const[s,cl]=status(p),l=pos(+new Date(p.start)),w=pos(+new Date(p.end))-l;
+    return `<div class="tl-row${p.id===sel?" on":""}" data-id="${p.id}" tabindex="0" title="${esc(p.name)}: ${p.progress}% done, ${Math.round(planned(p))}% planned">
+    <div class="tl-name">${esc(p.name)}<small>${esc(p.dept)} · ${s}</small></div>
+    <div class="tl-track"><i class="tl-today" style="left:${t}%"></i><div class="tl-bar ${cl}" style="left:${l}%;width:${w}%"><div class="tl-fill" style="width:${p.progress}%"></div></div></div></div>`}).join("")+`</div></div>`;
+}
+const pick=e=>{const r=e.target.closest("[data-id]");if(r&&(e.type==="click"||e.key==="Enter")){sel=+r.dataset.id;render()}};
+document.addEventListener("click",pick);document.addEventListener("keydown",pick);
+$("tb-date").textContent=new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+document.body.classList.add("boot");setTimeout(()=>document.body.classList.remove("boot"),1400);
+render();
+</script>
+</body>
+</html>
