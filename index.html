@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pragati · Project Tracker</title>
+<meta name="description" content="Pragati: a simple tracker for projects, tasks, deadlines and budget.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27><rect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%234f46e5%27/><rect x=%279%27 y=%2722%27 width=%275%27 height=%279%27 rx=%271.5%27 fill=%27white%27/><rect x=%2717.5%27 y=%2716%27 width=%275%27 height=%2715%27 rx=%271.5%27 fill=%27white%27/><rect x=%2726%27 y=%279%27 width=%275%27 height=%2722%27 rx=%271.5%27 fill=%27white%27/></svg>">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#16213a;--mute:#66708a;--line:#e1e6f0;--acc:#4f46e5;--accb:#eef0ff;--ok:#12a150;--warn:#d98a00;--bad:#dc3545;--done:#6b7a99}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#0e1424;--card:#171f35;--ink:#e8ecf7;--mute:#98a3bf;--line:#2a3452;--acc:#8b87ff;--accb:#232a52;--ok:#3ecf86;--warn:#f2b441;--bad:#ff6b7a;--done:#8d9bbd}}
+:root[data-t=dark]{--bg:#0e1424;--card:#171f35;--ink:#e8ecf7;--mute:#98a3bf;--line:#2a3452;--acc:#8b87ff;--accb:#232a52;--ok:#3ecf86;--warn:#f2b441;--bad:#ff6b7a;--done:#8d9bbd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}h3{margin:14px 0 6px}
+small,.mt,.sub{color:var(--mute)}.sub{margin:0 0 16px}
+.top{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--line);padding:10px clamp(14px,4vw,32px)}
+.brand{display:flex;gap:10px;align-items:center}.brand b{display:block;line-height:1.1;font-size:19px}.brand small{font-size:12px}
+.logo{display:block;width:36px;height:36px;color:var(--acc)}
+#tabs{display:flex;gap:4px}
+#tabs button{border:0;background:none;padding:8px 16px;border-radius:99px;cursor:pointer;color:var(--mute);font-weight:600}
+#tabs button.on{background:var(--accb);color:var(--acc)}
+.acts{display:flex;gap:8px;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.bad{color:var(--bad)}
+.ic{border:0;background:none;cursor:pointer;color:var(--mute);padding:4px 6px;border-radius:6px}.ic:hover{background:var(--accb)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:22px clamp(14px,4vw,32px) 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g2 .card{margin:0}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:16px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{color:var(--mute);font-size:14px}.k.bad b{color:var(--bad)}
+.note{background:var(--accb);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.note button{background:none;border:0;color:var(--acc);font-weight:700;cursor:pointer;text-decoration:underline;padding:0}
+.tl{list-style:none;margin:0;padding:0}
+.tr{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.tr:last-child{border:0}
+.tr input{width:20px;height:20px;accent-color:var(--acc)}
+.tt{flex:1;min-width:0}.tt small{display:block}
+.tr.dn .tt{text-decoration:line-through;color:var(--mute)}
+.due{font-size:13px;color:var(--mute);white-space:nowrap}.due.bad{color:var(--bad);font-weight:700}
+.al{padding:8px 12px;border-left:4px solid var(--warn);background:var(--bg);border-radius:8px;margin-top:8px;cursor:pointer}
+.al.bad{border-color:var(--bad)}.al b{display:block}.al span{font-size:14px;color:var(--mute)}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left}
+.pc:hover{border-color:var(--acc)}
+.ph{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.pill{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap;color:#fff}
+.pill.ok{background:var(--ok)}.pill.warn{background:var(--warn)}.pill.bad{background:var(--bad)}.pill.done{background:var(--done)}
+.bar{position:relative;height:10px;background:var(--line);border-radius:99px;margin:10px 0 6px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:99px}
+.bar em{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px;opacity:.55}
+.bar.bad i{background:var(--bad)}
+.ps{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.why{margin:8px 0 0;font-size:14px}
+.addp{display:grid;place-items:center;min-height:120px;border-style:dashed;color:var(--acc);font-weight:700;background:none}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.qa input,.qa select,.f input,.fl select{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.qa input:first-child{flex:1;min-width:180px}
+.fl{margin-bottom:12px;color:var(--mute);font-size:14px}.fl label{margin-right:14px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.col{background:var(--accb);border-radius:14px;padding:12px}
+.col h2 span{color:var(--mute);font-weight:400;font-size:14px}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.tc small{display:block}.tf{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.tot{font-size:16px;margin-bottom:8px}.tot b{font-size:26px}
+.br{display:grid;grid-template-columns:1.2fr 2fr auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.br small{display:block}.sp input{width:84px;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:5px 8px;margin:0 3px}
+.empty{text-align:center;padding:40px 16px}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(520px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(8,14,28,.6)}
+.f{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--mute);margin-bottom:10px}.f input{color:var(--ink)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.da{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.da span{flex:1}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0;min-height:20px}
+footer{max-width:1100px;margin:0 auto;padding:0 clamp(14px,4vw,32px) 90px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-size:14px}
+footer .btn{font-size:14px;padding:6px 12px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:92vw}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.toast button{background:none;border:0;color:var(--accb);font-weight:700;text-decoration:underline;cursor:pointer}
+@media(max-width:760px){
+ .g2,.cols{grid-template-columns:1fr}.br{grid-template-columns:1fr}
+ #tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+ #tabs button{padding:8px 10px;font-size:14px}
+}
+.link{background:none;border:0;color:var(--acc);font-weight:700;cursor:pointer;text-decoration:underline;padding:0}
+#auth{display:none;min-height:100vh;grid-template-columns:1fr 1fr}
+body.gate #auth{display:grid}body.gate.wait #auth{visibility:hidden}
+body.gate .top,body.gate main,body.gate footer{display:none}
+.ab{background:linear-gradient(160deg,#4f46e5,#7c3aed);color:#fff;padding:48px clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.ab .big{display:flex;gap:12px;align-items:center;font-size:36px;font-weight:800}.ab .logo{color:rgba(255,255,255,.22);width:52px;height:52px}
+.ab ul{margin:6px 0 0;padding-left:20px;line-height:2}
+.af{display:grid;place-items:center;padding:24px}.ac{width:min(430px,100%);margin:0}
+.reg-only{display:none}.reg .reg-only{display:flex}
+.rl{list-style:none;margin:0 0 8px;padding:0;flex-direction:column;font-size:13px;color:var(--mute)}.rl li.ok{color:var(--ok)}
+.ar{display:flex;justify-content:space-between;margin:2px 0 8px;font-size:14px}.ar2{text-align:center;margin:12px 0 0;font-size:14px}
+@media(max-width:760px){#auth{grid-template-columns:1fr}.ab{padding:26px 22px}.ab ul{display:none}.ab .big{font-size:28px}}
+@media print{.top,#tabs,footer,.qa,.toast{display:none}}
+</style>
+</head>
+<body class="gate wait">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="currentColor"/><rect x="9" y="22" width="5" height="9" rx="1.5" fill="#fff"/><rect x="17.5" y="16" width="5" height="15" rx="1.5" fill="#fff"/><rect x="26" y="9" width="5" height="22" rx="1.5" fill="#fff"/></symbol></svg>
+<section id="auth" class="reg" aria-label="Login or register">
+ <div class="ab"><div class="big"><svg class="logo" aria-hidden="true"><use href="#lg"/></svg>Pragati</div>
+  <p style="font-size:20px;margin:0">Track every project, task and rupee in one place.</p>
+  <ul><li>See what is late before it becomes a problem</li><li>Tasks, board and budget in one app</li><li>Your data follows you to any phone or computer</li></ul></div>
+ <div class="af"><div class="ac card">
+  <h1 id="atitle"></h1><p class="sub" id="asub"></p>
+  <form id="aform" novalidate>
+   <label class="f reg-only">Full name<input id="aname" autocomplete="name" maxlength="60" placeholder="e.g. Aryash Singh"></label>
+   <label class="f">Email<input id="aemail" type="email" autocomplete="email"></label>
+   <label class="f">Password<input id="apass" type="password" autocomplete="current-password" maxlength="64"></label>
+   <ul class="rl reg-only" id="arules"></ul>
+   <label class="f reg-only">Confirm password<input id="apass2" type="password" autocomplete="new-password" maxlength="64"></label>
+   <div class="ar"><button class="link" id="ashow" type="button">Show password</button><button class="link" id="aforgot" type="button">Forgot password?</button></div>
+   <p class="err" id="aerr" role="alert"></p>
+   <button class="btn pri" id="asubmit" style="width:100%">Create account</button>
+  </form>
+  <p class="ar2"><button class="link" id="aswitch" type="button"></button></p>
+  <p class="ar2"><button class="link" id="aguest" type="button">Continue without an account</button><br><small>Data stays on this device only.</small></p>
+ </div></div>
+</section>
+<header class="top">
+  <div class="brand"><svg class="logo" aria-hidden="true"><use href="#lg"/></svg><div><b>Pragati</b><small>Project tracker</small></div></div>
+  <nav id="tabs" aria-label="Sections"><button data-v="today">Today</button><button data-v="board">Board</button><button data-v="projects">Projects</button><button data-v="budget">Budget</button></nav>
+  <div class="acts"><button class="ic" id="theme" type="button" aria-label="Switch light or dark mode">◐</button><button class="btn" id="acct" type="button">Login / Register</button><button class="btn pri" id="addBtn" type="button">+ New project</button></div>
+</header>
+<main id="app"></main>
+<footer>
+  <span id="sync">Saved on this device.</span>
+  <button class="btn" id="csv" type="button">Export CSV</button>
+  <button class="btn" id="bk" type="button">Backup</button>
+  <label class="btn">Restore<input id="rs" type="file" accept=".json" hidden></label>
+  <button class="btn clr" type="button">Start fresh</button>
+</footer>
+<dialog id="dlg"></dialog>
+<dialog id="tdlg"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const K="pragati-v1",$=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const add=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const T=iso(new Date()),dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fd=s=>s?new Date(s+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"No date";
+const dlab=s=>{if(!s)return"";const n=dd(T,s);return n<0?-n+"d late":n===0?"Today":n===1?"Tomorrow":"in "+n+"d"};
+let S,view="today",flt="",oflt="",curP=null;
+
+function sample(){
+  const a=uid(),b=uid(),c=uid(),t=(p,title,n,st)=>({id:uid(),pid:p,title,due:add(n),st});
+  return{sample:1,projects:[
+    {id:a,name:"Village school building",dept:"Education",start:add(-90),end:add(60),budget:250,spent:140},
+    {id:b,name:"Water pipeline upgrade",dept:"Public Works",start:add(-150),end:add(20),budget:480,spent:500},
+    {id:c,name:"Hospital records digitisation",dept:"Health",start:add(-30),end:add(120),budget:210,spent:35}],
+  tasks:[t(a,"Finalise design",-60,"done"),t(a,"Foundation work",-20,"done"),t(a,"Walls and roof",10,"doing"),t(a,"Electrical fittings",35,"todo"),t(a,"Handover",60,"todo"),
+    t(b,"Survey",-120,"done"),t(b,"Trenching phase 1",-40,"done"),t(b,"Trenching phase 2",-5,"doing"),t(b,"Commissioning",20,"todo"),
+    t(c,"Choose vendor",-10,"done"),t(c,"Pilot ward",25,"doing"),t(c,"Staff training",70,"todo"),t(c,"Full rollout",115,"todo")]}}
+function load(){S=lget(K);if(!valid(S))S=sample()}
+let uidK=null,uname="",ready=true,cloudOk=false,svT,mode=localStorage.getItem("pragati-seen")?"login":"reg";
+const lget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const valid=d=>d&&Array.isArray(d.projects)&&Array.isArray(d.tasks);
+const guest=()=>{try{return localStorage.getItem("pragati-guest")}catch(e){}};
+const setSync=t=>{const e=$("#sync");if(e)e.textContent=t};
+function save(){if(!ready)return;try{localStorage.setItem(uidK?K+":"+uidK:K,JSON.stringify(S))}catch(e){}
+  if(!uidK)return;
+  if(!cloudOk||!window.fb||!window.fb.save){setSync("Saved on this device only.");return}
+  const u=uidK;setSync("Saving...");clearTimeout(svT);
+  svT=setTimeout(()=>window.fb.save(u,S).then(()=>{if(u===uidK)setSync("Saved to cloud.")}).catch(()=>setSync("Not saved to cloud. Kept on this device.")),700)}
+
+const tk=p=>S.tasks.filter(x=>x.pid===p.id);
+const prog=p=>{const t=tk(p);return t.length?Math.round(t.filter(x=>x.st==="done").length/t.length*100):0};
+const plan=p=>Math.max(0,Math.min(100,dd(p.start,T)/Math.max(1,dd(p.start,p.end))*100));
+const over=p=>tk(p).filter(x=>x.st!=="done"&&x.due&&x.due<T);
+function stat(p){const pr=prog(p),g=plan(p)-pr;
+  if(tk(p).length&&pr===100)return["Completed","done"];
+  if(T>p.end||g>20)return["Delayed","bad"];
+  if(over(p).length||g>8||p.spent>p.budget)return["At risk","warn"];
+  return["On track","ok"]}
+function why(p){const pr=prog(p),r=[],o=over(p).length,g=Math.round(plan(p)-pr);
+  if(!tk(p).length)return"No tasks yet. Add tasks so progress can be tracked.";
+  if(pr===100)return"All tasks are done."+(p.spent>p.budget?" Over budget by ₹"+(p.spent-p.budget)+"L.":"");
+  if(T>p.end)r.push("past the end date");
+  if(o)r.push(o+" overdue task"+(o>1?"s":""));
+  if(g>8)r.push(g+" points behind plan");
+  if(p.spent>p.budget)r.push("₹"+(p.spent-p.budget)+"L over budget");
+  return r.length?r.join(", ")+".":"Progress is on plan."}
+
+const trow=x=>{const p=S.projects.find(q=>q.id===x.pid),late=x.st!=="done"&&x.due&&x.due<T;
+  return `<li class="tr${x.st==="done"?" dn":""}"><input type="checkbox" data-tg="${x.id}" ${x.st==="done"?"checked":""} aria-label="Mark done"><span class="tt">${esc(x.title)}<small>${esc(p?p.name:"")}${x.own?" · "+esc(x.own):""}</small></span><span class="due${late?" bad":""}">${dlab(x.due)}</span></li>`};
+const pc=p=>{const[s,c]=stat(p),pr=prog(p),t=tk(p);
+  return `<article class="pc" tabindex="0" data-open="${p.id}"><div class="ph"><b>${esc(p.name)}</b><span class="pill ${c}">${s}</span></div><small>${esc(p.dept)} · ends ${fd(p.end)}</small>
+  <div class="bar" title="Bar = tasks done. Dark line = where you should be today."><i style="width:${pr}%"></i><em style="left:${plan(p)}%"></em></div>
+  <div class="ps"><span>${pr}% · ${t.filter(x=>x.st==="done").length}/${t.length} tasks</span><span>₹${p.spent}L of ${p.budget}L</span></div><p class="why">${why(p)}</p></article>`};
+const empty=()=>`<div class="card empty"><h1>Welcome to Pragati</h1><p class="mt">Track projects, tasks, deadlines and budget in one place.</p><button class="btn pri" id="np" type="button">+ Add your first project</button> <button class="btn" id="ld" type="button">Load sample data</button></div>`;
+
+function today(){
+  if(!S.projects.length)return empty();
+  const open=S.tasks.filter(x=>x.st!=="done"),od=open.filter(x=>x.due&&x.due<T);
+  const wk=open.filter(x=>x.due&&x.due>=T&&dd(T,x.due)<=7).sort((a,b)=>a.due.localeCompare(b.due));
+  const tb=S.projects.reduce((a,p)=>a+p.budget,0),ts=S.projects.reduce((a,p)=>a+p.spent,0);
+  const risky=S.projects.filter(p=>["bad","warn"].includes(stat(p)[1])),h=new Date().getHours();
+  return `${S.sample?`<div class="note">You are viewing sample data. <button class="clr" type="button">Start with my own projects</button></div>`:""}
+  <h1>${h<12?"Good morning":h<17?"Good afternoon":"Good evening"}${uname?", "+esc(uname):""}</h1><p class="sub">${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}</p>
+  <div class="kp">${[[S.projects.length,"Projects",""],[open.length,"Open tasks",""],[od.length,"Overdue tasks",od.length?"bad":""],[wk.length,"Due in 7 days",""],[tb?Math.round(ts/tb*100)+"%":"-","Budget used",ts>tb?"bad":""]].map(k=>`<div class="k ${k[2]}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div>
+  <div class="g2"><section class="card"><h2>Needs attention</h2>${od.length||risky.length?`<ul class="tl">${od.map(trow).join("")}</ul>`+risky.map(p=>`<div class="al ${stat(p)[1]}" data-open="${p.id}"><b>${esc(p.name)}</b><span>${why(p)}</span></div>`).join(""):'<p class="mt">All clear. Nothing is late.</p>'}</section>
+  <section class="card"><h2>Next 7 days</h2>${wk.length?`<ul class="tl">${wk.map(trow).join("")}</ul>`:'<p class="mt">No tasks due this week.</p>'}</section></div>
+  <h2 style="margin-top:20px">Project health</h2><div class="pg">${S.projects.map(pc).join("")}</div>`}
+
+const opts=()=>S.projects.map(p=>`<option value="${p.id}"${flt===p.id?" selected":""}>${esc(p.name)}</option>`).join("");
+const card=(x,i)=>{const p=S.projects.find(q=>q.id===x.pid),late=x.st!=="done"&&x.due&&x.due<T;
+  return `<div class="tc"><b>${esc(x.title)}</b><small>${esc(p?p.name:"")}${x.own?" · "+esc(x.own):""}</small><div class="tf"><span class="due${late?" bad":""}">${x.due?fd(x.due)+" · "+dlab(x.due):"No date"}</span><span>${i>0?`<button class="ic" data-mv="${x.id}:-1" aria-label="Move back">◀</button>`:""}${i<2?`<button class="ic" data-mv="${x.id}:1" aria-label="Move forward">▶</button>`:""}<button class="ic" data-et="${x.id}" aria-label="Edit task">✎</button><button class="ic" data-dt="${x.id}" aria-label="Delete task">✕</button></span></div></div>`};
+function board(){
+  if(!S.projects.length)return empty();
+  const L=[["todo","To do"],["doing","In progress"],["done","Done"]];
+  const owners=[...new Set(S.tasks.map(x=>x.own).filter(Boolean))].sort(),ts=S.tasks.filter(x=>(!flt||x.pid===flt)&&(!oflt||x.own===oflt)).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
+  return `<h1>Task board</h1><p class="sub">Move tasks with the arrows. Project progress updates by itself.</p>
+  <form class="qa" id="qa"><input id="qt" placeholder="Add a task and press Enter" aria-label="Task title" required><select id="qp" aria-label="Project">${opts()}</select><input id="qo" placeholder="Assigned to" aria-label="Assigned to" style="width:140px"><input id="qd" type="date" aria-label="Due date"><button class="btn pri">Add task</button></form>
+  <div class="fl"><label>Project <select id="fp"><option value="">All projects</option>${opts()}</select></label><label>Person <select id="fo"><option value="">Everyone</option>${owners.map(o=>`<option${oflt===o?" selected":""}>${esc(o)}</option>`).join("")}</select></label></div>
+  <div class="cols">${L.map(([k,n],i)=>{const c=ts.filter(x=>x.st===k);return `<section class="col"><h2>${n} <span>${c.length}</span></h2>${c.map(x=>card(x,i)).join("")||'<p class="mt">Nothing here</p>'}</section>`}).join("")}</div>`}
+function projects(){
+  if(!S.projects.length)return empty();
+  return `<h1>Projects</h1><p class="sub">Click a project to edit it and manage its tasks.</p><div class="pg">${S.projects.map(pc).join("")}<button class="pc addp" id="np" type="button">+ New project</button></div>`}
+function budget(){
+  if(!S.projects.length)return empty();
+  const tb=S.projects.reduce((a,p)=>a+p.budget,0),ts=S.projects.reduce((a,p)=>a+p.spent,0);
+  return `<h1>Budget</h1><p class="sub">Type the amount spent so far. Amounts are in ₹ lakh.</p><section class="card"><div class="tot"><b>₹${ts}L</b> spent of ₹${tb}L (${tb?Math.round(ts/tb*100):0}%) · ₹${Math.abs(tb-ts)}L ${tb>=ts?"left":"over"}</div>
+  ${S.projects.map(p=>{const r=p.budget?p.spent/p.budget*100:0;return `<div class="br"><div><b>${esc(p.name)}</b><small>Budget ₹${p.budget}L${r>100?" · over budget":""}</small></div><div class="bar${r>100?" bad":""}"><i style="width:${Math.min(100,r)}%"></i></div><label class="sp">Spent ₹<input type="number" min="0" value="${p.spent}" data-sp="${p.id}" aria-label="Spent for ${esc(p.name)}">L</label></div>`}).join("")}</section>`}
+function render(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+  $("#app").innerHTML=({today,board,projects,budget})[view]();save()}
+
+let tt;function toast(m,a,f){const t=$("#toast");t.innerHTML=esc(m)+(a?` <button id="ta" type="button">${a}</button>`:"");t.classList.add("on");
+  if(a)$("#ta").onclick=()=>{f();t.classList.remove("on")};clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),a?6000:2800)}
+function dwn(n,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=n;a.click()}
+function delProject(p){const ts=tk(p);S.projects=S.projects.filter(q=>q!==p);S.tasks=S.tasks.filter(x=>x.pid!==p.id);render();
+  toast("Project deleted.","Undo",()=>{S.projects.push(p);S.tasks.push(...ts);render()})}
+
+const dl2=p=>tk(p).map(x=>`<li class="tr${x.st==="done"?" dn":""}"><input type="checkbox" data-dg="${x.id}" ${x.st==="done"?"checked":""} aria-label="Done"><span class="tt">${esc(x.title)}${x.own?`<small>${esc(x.own)}</small>`:""}</span><span class="due">${fd(x.due)}</span><button class="ic" data-et="${x.id}" type="button" aria-label="Edit task">✎</button><button class="ic" data-dd="${x.id}" type="button" aria-label="Delete task">✕</button></li>`).join("")||'<li class="mt">No tasks yet.</li>';
+function openProject(id){
+  const p=id&&S.projects.find(q=>q.id===id),x=p||{name:"",dept:"",start:T,end:add(90),budget:"",spent:0},d=$("#dlg");
+  d.innerHTML=`<h2>${p?"Edit project":"New project"}</h2>
+  <label class="f">Project name<input id="pn" value="${esc(x.name)}" placeholder="e.g. Village school building"></label>
+  <label class="f">Department (optional)<input id="pd" value="${esc(x.dept==="General"?"":x.dept)}"></label>
+  <div class="r2"><label class="f">Start date<input id="ps" type="date" value="${x.start}"></label><label class="f">End date<input id="pe" type="date" value="${x.end}"></label></div>
+  <div class="r2"><label class="f">Budget (₹ lakh)<input id="pb" type="number" min="0" value="${x.budget}"></label><label class="f">Spent so far (₹ lakh)<input id="pu" type="number" min="0" value="${x.spent}"></label></div>
+  ${p?`<h3>Tasks</h3><ul class="tl" id="dtl">${dl2(p)}</ul><div class="qa" style="margin:10px 0 0"><input id="dn" placeholder="New task" aria-label="New task"><input id="dx" type="date" aria-label="Due date"><button class="btn" id="dadd" type="button">Add</button></div>`:'<p class="mt">You can add tasks after saving.</p>'}
+  <p class="err" id="perr" role="alert"></p>
+  <div class="da">${p?'<button class="btn bad" id="pdel" type="button">Delete</button>':""}<span></span><button class="btn" id="pcl" type="button">Cancel</button><button class="btn pri" id="psv" type="button">Save</button></div>`;
+  const rf=()=>{$("#dtl").innerHTML=dl2(p);render()};
+  d.onchange=e=>{const g=e.target.dataset.dg;if(g){S.tasks.find(y=>y.id===g).st=e.target.checked?"done":"todo";rf()}};
+  d.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.dd){S.tasks=S.tasks.filter(y=>y.id!==b.dataset.dd);rf()}
+    else if(b.id==="dadd"){const n=$("#dn").value.trim();if(!n)return;S.tasks.push({id:uid(),pid:p.id,title:n,due:$("#dx").value,st:"todo"});rf();$("#dn").value="";$("#dn").focus()}
+    else if(b.id==="pcl")d.close();
+    else if(b.id==="pdel"){d.close();delProject(p)}
+    else if(b.id==="psv"){const n=$("#pn").value.trim(),s=$("#ps").value,en=$("#pe").value,bu=+$("#pb").value;
+      if(!n||!s||!en||en<=s||!(bu>0)){$("#perr").textContent="Enter a name, an end date after the start date, and a budget above 0.";return}
+      const o=p||{id:uid()};Object.assign(o,{name:n,dept:$("#pd").value.trim()||"General",start:s,end:en,budget:bu,spent:Math.max(0,+$("#pu").value||0)});
+      if(!p){S.sample=0;S.projects.push(o)}d.close();render();toast(p?"Project saved.":"Project added.")}};
+  curP=p||null;d.onclose=()=>{curP=null};d.showModal();$("#pn").focus()}
+
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-v],[data-open],[data-mv],[data-dt],[data-et],#np,#ld,.clr");if(!c)return;if(c.dataset.et)return openTask(c.dataset.et);
+  if(c.dataset.v){view=c.dataset.v;render();scrollTo(0,0)}
+  else if(c.dataset.open)openProject(c.dataset.open);
+  else if(c.dataset.mv){const[i,n]=c.dataset.mv.split(":"),x=S.tasks.find(y=>y.id===i),o=["todo","doing","done"];x.st=o[Math.max(0,Math.min(2,o.indexOf(x.st)+ +n))];render()}
+  else if(c.dataset.dt){const x=S.tasks.find(y=>y.id===c.dataset.dt);S.tasks=S.tasks.filter(y=>y!==x);render();toast("Task deleted.","Undo",()=>{S.tasks.push(x);render()})}
+  else if(c.id==="np")openProject();
+  else if(c.id==="ld"){S=sample();render()}
+  else if(c.classList.contains("clr")){if(confirm("Remove all projects and tasks from this device? Tip: use Backup first.")){S={projects:[],tasks:[]};render()}}
+});
+const refresh=()=>{render();if(curP&&$("#dtl"))$("#dtl").innerHTML=dl2(curP)};
+function openTask(id){const x=S.tasks.find(y=>y.id===id),d=$("#tdlg");if(!x)return;
+  d.innerHTML=`<h2>Edit task</h2><label class="f">Task<input id="tn" value="${esc(x.title)}"></label>
+  <label class="f">Project<select id="tp">${S.projects.map(p=>`<option value="${p.id}"${p.id===x.pid?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
+  <div class="r2"><label class="f">Assigned to<input id="to" value="${esc(x.own||"")}" placeholder="Name (optional)"></label><label class="f">Due date<input id="td" type="date" value="${x.due||""}"></label></div>
+  <label class="f">Status<select id="ts"><option value="todo">To do</option><option value="doing">In progress</option><option value="done">Done</option></select></label>
+  <p class="err" id="terr" role="alert"></p><div class="da"><button class="btn bad" data-a="del" type="button">Delete</button><span></span><button class="btn" data-a="cl" type="button">Cancel</button><button class="btn pri" data-a="sv" type="button">Save</button></div>`;
+  $("#ts").value=x.st;
+  d.onclick=e=>{const b=e.target.closest("button"),a=b&&b.dataset.a;if(!a)return;
+    if(a==="cl")d.close();
+    else if(a==="del"){d.close();S.tasks=S.tasks.filter(y=>y!==x);refresh();toast("Task deleted.","Undo",()=>{S.tasks.push(x);refresh()})}
+    else{const n=$("#tn").value.trim();if(!n){$("#terr").textContent="Enter a task name.";return}
+      Object.assign(x,{title:n,pid:$("#tp").value,own:$("#to").value.trim(),due:$("#td").value,st:$("#ts").value});d.close();refresh();
+      const p=S.projects.find(q=>q.id===x.pid);toast(x.due&&p&&x.due>p.end?"Saved. Note: the due date is after the project end date ("+fd(p.end)+").":"Task saved.")}};
+  d.showModal();$("#tn").focus()}
+document.addEventListener("click",e=>{const d=e.target;if(d.tagName!=="DIALOG")return;const r=d.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+const conv=a=>{const o={projects:[],tasks:[]};a.forEach(p=>{const id=uid();o.projects.push({id,name:p.name,dept:p.dept||"General",start:p.start,end:p.end,budget:+p.budget||0,spent:+p.spent||0});
+  (p.ms||[]).forEach(m=>o.tasks.push({id:uid(),pid:id,title:m[0],due:m[2]||"",st:m[1]?"done":"todo"}))});return o};
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("article[data-open]"))openProject(e.target.dataset.open)});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.tg){S.tasks.find(y=>y.id===t.dataset.tg).st=t.checked?"done":"todo";render()}
+  else if(t.dataset.sp){S.projects.find(p=>p.id===t.dataset.sp).spent=Math.max(0,+t.value||0);render()}
+  else if(t.id==="fp"){flt=t.value;render()}
+  else if(t.id==="fo"){oflt=t.value;render()}});
+document.addEventListener("submit",e=>{if(e.target.id!=="qa")return;e.preventDefault();const n=$("#qt").value.trim();if(!n)return;
+  const t={id:uid(),pid:$("#qp").value,title:n,own:$("#qo").value.trim(),due:$("#qd").value,st:"todo"},p=S.projects.find(q=>q.id===t.pid);S.tasks.push(t);render();toast(t.due&&p&&t.due>p.end?"Task added. Note: the due date is after the project end date ("+fd(p.end)+").":"Task added.");$("#qt").focus()});
+$("#addBtn").onclick=()=>openProject();
+$("#csv").onclick=()=>{const r=[["Project","Department","Start","End","Budget (lakh)","Spent (lakh)","Progress %","Status"],...S.projects.map(p=>[p.name,p.dept,p.start,p.end,p.budget,p.spent,prog(p),stat(p)[0]])];
+  dwn("pragati-projects.csv",r.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n"),"text/csv")};
+$("#bk").onclick=()=>dwn("pragati-backup.json",JSON.stringify(S),"application/json");
+$("#rs").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.projects)||!Array.isArray(d.tasks))throw 0;S=d;render();toast("Backup restored.")}catch(x){toast("That file is not a Pragati backup.")}});e.target.value=""};
+$("#theme").onclick=()=>{const r=document.documentElement,cur=r.dataset.t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),n=cur==="dark"?"light":"dark";r.dataset.t=n;try{localStorage.setItem("pragati-t",n)}catch(e){}};
+try{const t=localStorage.getItem("pragati-t");if(t)document.documentElement.dataset.t=t}catch(e){}
+
+/* ---- Account: login, register, cloud sync ---- */
+const AM={"auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with this email. Tap Create an account.","auth/invalid-email":"Enter a valid email address.","auth/email-already-in-use":"This email is already registered. Try logging in.","auth/weak-password":"Password is too weak.","auth/too-many-requests":"Too many attempts. Try again later.","auth/network-request-failed":"Network error. Check your internet connection.","auth/operation-not-allowed":"Email/Password login is not enabled in Firebase (Authentication > Sign-in method).","auth/configuration-not-found":"Turn on Authentication in the Firebase console first.","auth/unauthorized-domain":"Add this website address in Firebase > Authentication > Settings > Authorized domains."};
+const rules=pw=>[["At least 8 characters",pw.length>=8],["A letter",/[A-Za-z]/.test(pw)],["A number",/\d/.test(pw)]];
+function showRules(){$("#arules").innerHTML=rules($("#apass").value).map(r=>`<li class="${r[1]?"ok":""}">${r[1]?"✓":"○"} ${r[0]}</li>`).join("")}
+function setMode(m){mode=m;const l=m==="login";$("#auth").classList.toggle("reg",!l);
+  $("#atitle").textContent=l?"Welcome back":"Create your account";$("#asub").textContent=l?"Login to open your projects.":"Free. Takes less than a minute.";
+  $("#asubmit").textContent=l?"Login":"Create account";$("#aswitch").textContent=l?"New here? Create an account":"Already registered? Login";
+  $("#aforgot").hidden=!l;$("#apass").autocomplete=l?"current-password":"new-password";$("#aerr").textContent="";if(!l)showRules()}
+$("#aswitch").onclick=()=>setMode(mode==="login"?"reg":"login");
+$("#apass").oninput=showRules;
+$("#ashow").onclick=()=>{const h=$("#apass").type==="password";$("#apass").type=$("#apass2").type=h?"text":"password";$("#ashow").textContent=h?"Hide password":"Show password"};
+$("#aguest").onclick=()=>{try{localStorage.setItem("pragati-guest","1")}catch(e){}load();document.body.classList.remove("gate");render()};
+$("#aforgot").onclick=async()=>{const er=$("#aerr"),em=$("#aemail").value.trim();er.style.color="";
+  if(!window.fb){er.textContent=window.fbFail||"Login service is still loading. Try again in a few seconds.";return}
+  if(!em){er.textContent="Type your email above first, then tap Forgot password.";return}
+  try{await window.fb.reset(em);er.style.color="var(--ok)";er.textContent="Reset link sent. Check your inbox and spam folder."}catch(x){er.textContent=AM[x.code]||"Error: "+(x.code||x.message)}};
+$("#aform").onsubmit=async e=>{e.preventDefault();const er=$("#aerr"),em=$("#aemail").value.trim(),pw=$("#apass").value;er.style.color="";
+  if(!window.fb){er.textContent=window.fbFail||"Login service is still loading. Try again in a few seconds.";return}
+  if(!em||!pw){er.textContent="Enter your email and password.";return}
+  let nm="";
+  if(mode==="reg"){nm=$("#aname").value.trim().replace(/\s+/g," ");
+    if(nm.length<2){er.textContent="Enter your full name (at least 2 letters).";return}
+    if(!rules(pw).every(r=>r[1])){er.textContent="Password needs 8+ characters with a letter and a number.";return}
+    if(pw!==$("#apass2").value){er.textContent="The two passwords do not match.";return}}
+  $("#asubmit").disabled=true;er.textContent="Please wait...";
+  try{await(mode==="reg"?window.fb.signUp(em,pw,nm):window.fb.signIn(em,pw));er.textContent="";toast(mode==="reg"?"Welcome to Pragati!":"Logged in.")}
+  catch(x){er.textContent=AM[x.code]||"Error: "+(x.code||x.message)}
+  $("#asubmit").disabled=false};
+$("#acct").onclick=()=>{if(uidK){try{localStorage.removeItem("pragati-guest")}catch(e){}window.fb.out().then(()=>toast("Logged out."))}else{document.body.classList.add("gate");setMode(mode)}};
+window.authChanged=async u=>{clearTimeout(waitT);const bd=document.body.classList;bd.remove("wait");
+  if(!u){uidK=null;uname="";ready=true;$("#acct").textContent="Login / Register";setSync("Saved on this device.");
+    if(guest()){load();bd.remove("gate");render()}else{S={projects:[],tasks:[]};bd.add("gate");setMode(mode)}return}
+  ready=false;uname=(u.displayName||u.email||"").split(" ")[0];let d=null;
+  try{if(window.fb.load)d=await Promise.race([window.fb.load(u.uid),new Promise((_,r)=>setTimeout(r,8000))]);cloudOk=!!window.fb.load}catch(x){cloudOk=false}
+  let lg=0;if(d&&d.legacy){d=conv(d.legacy);lg=1}S=valid(d)?d:lget(K+":"+u.uid);if(!valid(S))S={projects:[],tasks:[]};const g=lget(K);if(!S.projects.length&&valid(g)&&g.projects.length&&!g.sample&&confirm("Move the projects you made on this device into your account?"))S=g;
+  uidK=u.uid;ready=true;bd.remove("gate");$("#acct").textContent="Logout";
+  setSync(cloudOk?"Saved to cloud.":"Saved on this device only.");try{localStorage.setItem("pragati-seen","1")}catch(x){}render();if(lg)toast("Your earlier projects were imported.")};
+const waitT=setTimeout(()=>document.body.classList.remove("wait"),3500);
+S={projects:[],tasks:[]};setMode(mode);
+if(guest()){load();document.body.classList.remove("gate");render()}
+</script>
+<script type="module">
+const cfg={apiKey:"AIzaSyBPIgQAnBEXIt9fyELOSx9xaL_R-HIoQI8",authDomain:"sih26103-website.firebaseapp.com",projectId:"sih26103-website",storageBucket:"sih26103-website.firebasestorage.app",messagingSenderId:"315365359661",appId:"1:315365359661:web:19db749bc93d3c1be938a4"};
+const imp=(g,j)=>import(g).catch(()=>import(j));
+const B="https://www.gstatic.com/firebasejs/10.12.0/firebase-",J="https://cdn.jsdelivr.net/npm/firebase@10.12.0/";
+try{
+  const F=await imp(B+"app.js",J+"app/+esm"),A=await imp(B+"auth.js",J+"auth/+esm"),app=F.initializeApp(cfg),au=A.getAuth(app);
+  const fb={signIn:(e,p)=>A.signInWithEmailAndPassword(au,e,p),
+    signUp:async(e,p,n)=>{const c=await A.createUserWithEmailAndPassword(au,e,p);try{await A.updateProfile(c.user,{displayName:n})}catch(_){}return c},
+    reset:e=>A.sendPasswordResetEmail(au,e),out:()=>A.signOut(au)};
+  try{const D=await imp(B+"firestore.js",J+"firestore/+esm"),db=D.getFirestore(app);
+    fb.load=async u=>{const s=await D.getDoc(D.doc(db,"users",u));if(!s.exists())return null;const a=s.data();return a.pragati?JSON.parse(a.pragati):a.projects?{legacy:JSON.parse(a.projects)}:null};
+    fb.save=(u,d)=>D.setDoc(D.doc(db,"users",u),{pragati:JSON.stringify(d),updated:D.serverTimestamp()},{merge:true})}catch(e){console.error(e)}
+  window.fb=fb;
+  A.onAuthStateChanged(au,u=>window.authChanged(u));
+}catch(e){console.error(e);window.fbFail="Could not load the login service. Check your internet connection.";window.authChanged(null)}
+</script>
+</body>
+</html>
